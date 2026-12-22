@@ -52,6 +52,7 @@ FM_ORDER = [
     "char_count",
     "conversion",
     "proofread",
+    "author_note",
 ]
 DATE_ONLY_RE = re.compile(r"^20\d{2}[-年.]\d{1,2}[-月.]\d{1,2}日?$")
 DATE_DOTMD_RE = re.compile(r"^\d{1,2}-\d{1,2}\s+\d{1,2}:\d{2}$")
@@ -362,6 +363,187 @@ def extract_title_period(paras):
     return None, None
 
 
+def safe_filename_part(s, maxlen=28):
+    s = re.sub(r'[\\/:*?"<>|\s]+', "", s)
+    return s[:maxlen]
+
+
+def extract_bookmarked_chapters(pdf_path):
+    """对带多级书签（一级为年份/章节，二级为带日期单篇）的 PDF 按一级章切分为多册 Markdown 项。"""
+    import pymupdf
+
+    doc = pymupdf.open(pdf_path)
+    toc = doc.get_toc(simple=False)
+
+    page_items = {}
+    for pno in range(len(doc)):
+        elems = []
+        for b in doc[pno].get_text("dict")["blocks"]:
+            if b.get("type") == 1:
+                elems.append(((b["bbox"][1] + b["bbox"][3]) / 2, "image", f"> 【插图/截图占位：见原 PDF 第 {pno + 1} 页】"))
+                continue
+            if b.get("type") != 0:
+                continue
+            for l in b.get("lines", []):
+                t = clean_chars("".join(s["text"] for s in l.get("spans", []))).strip()
+                if not t or re.fullmatch(r"-\s*\d+\s*-", t):
+                    continue
+                x0, y0, x1, y1 = l["bbox"]
+                elems.append((y0, "line", (x0, y0, x1, t)))
+        elems.sort(key=lambda e: (e[0], 0 if e[1] == "image" else 1))
+        page_items[pno] = elems
+
+    marks = []
+    for lv, title, pg, dest in toc:
+        if lv not in (1, 2):
+            continue
+        page0 = max(0, int(dest.get("page", pg - 1)))
+        dy = float(dest["to"].y) if "to" in dest and dest["to"] is not None else 0.0
+        marks.append({"level": lv, "title": title.strip(), "page0": page0, "dy": dy})
+
+    start_idx = next((i for i, m in enumerate(marks) if m["level"] == 1 and re.match(r"^20\d{2}", m["title"])), 0)
+    l1_indices = [i for i in range(start_idx, len(marks)) if marks[i]["level"] == 1]
+
+    def segment_body(seg_start, seg_end):
+        p_a, y_a = seg_start["page0"], seg_start["dy"] + 11
+        p_b, y_b = seg_end["page0"], seg_end["dy"] - 1
+
+        lines = []
+        for pno in range(p_a, min(p_b, len(doc) - 1) + 1):
+            for sort_y, kind, payload in page_items[pno]:
+                if kind == "line":
+                    x0, y0, x1, t = payload
+                    if pno == p_a and y0 < y_a:
+                        continue
+                    if pno == p_b and y0 >= y_b:
+                        continue
+                    lines.append((pno, y0, x1, x0, "line", t))
+                else:
+                    yc = sort_y
+                    approx_y0 = yc - 5
+                    if pno == p_a and approx_y0 < y_a:
+                        continue
+                    if pno == p_b and approx_y0 >= y_b:
+                        continue
+                    lines.append((pno, yc, 0, 0, "image", payload))
+        lines.sort(key=lambda e: (e[0], e[1]))
+
+        paras = []
+        cur = ""
+        prev_pno, prev_y0, prev_x1 = None, None, None
+        for pno, y0, x1, x0, kind, text in lines:
+            if kind == "image":
+                if cur.strip():
+                    paras.append(cur.strip())
+                    cur = ""
+                paras.append(text)
+                prev_pno = prev_y0 = prev_x1 = None
+                continue
+            is_new = (
+                not cur
+                or prev_pno is None
+                or pno != prev_pno and (not cur or cur.rstrip()[-1] in "。！？；")
+                or x0 > 95
+                or (prev_y0 is not None and y0 - prev_y0 > 20)
+                or (prev_x1 is not None and prev_x1 < 475 and prev_pno == pno)
+            )
+            if is_new:
+                if cur.strip():
+                    paras.append(cur.strip())
+                cur = text
+            else:
+                cur = join_span_texts([cur, text])
+            prev_pno, prev_y0, prev_x1 = pno, y0, x1
+        if cur.strip():
+            paras.append(cur.strip())
+        return paras
+
+    chapters = []
+    for pos, ch_i in enumerate(l1_indices):
+        ch_end_i = l1_indices[pos + 1] if pos + 1 < len(l1_indices) else len(marks)
+        ch_start = marks[ch_i]
+        ch_end = marks[ch_end_i] if ch_end_i < len(marks) else {"page0": len(doc) - 1, "dy": 1e9}
+
+        sub_i = [i for i in range(ch_i + 1, ch_end_i) if marks[i]["level"] == 2]
+        segments = [(None, ch_start, marks[sub_i[0]] if sub_i else ch_end)]
+        for k, si in enumerate(sub_i):
+            seg_end = marks[sub_i[k + 1]] if k + 1 < len(sub_i) else ch_end
+            segments.append((marks[si], marks[si], seg_end))
+
+        l2_periods = []
+        body_blocks = []
+        for bm, s_start, s_end in segments:
+            paras = segment_body(s_start, s_end)
+            if bm is None:
+                if paras:
+                    body_blocks.extend(paras)
+                continue
+            raw_t = re.sub(r"\s+", " ", bm["title"]).strip().lstrip("#")
+            dm = re.match(r"^(20\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})\s*(.*)$", raw_t)
+            if dm:
+                y, mo, d, rest = dm.groups()
+                iso = f"{int(y):04d}-{int(mo):02d}-{int(d):02d}"
+                l2_periods.append(f"{int(y):04d}-{int(mo):02d}")
+                head_text = f"{iso} {rest}".strip()
+            else:
+                ym = re.match(r"^(20\d{2})[.年](\d{1,2})", raw_t)
+                if ym:
+                    l2_periods.append(f"{int(ym.group(1)):04d}-{int(ym.group(2)):02d}")
+                head_text = raw_t
+            body_blocks.append(f"## {head_text}")
+            if paras:
+                body_blocks.append("\n\n".join(paras))
+
+        clean_label = safe_filename_part(ch_start["title"], 30).lstrip("▲")
+        is_appendix = "宁静的冬日M" in ch_start["title"] or "▲" in ch_start["title"]
+        seq = pos + 1
+        stem = f"广予版全集-{seq:02d}-{clean_label}"
+        title = f"散户乙全集（广予版）· {ch_start['title'].lstrip('▲')}"
+        author_note = "正文以散户乙发言为主，含原整理者按语或引用网友评论"
+        if is_appendix:
+            title = f"{title}（非散户乙发言）"
+            author_note = "本册为原书附录（宁静的冬日M发言摘录），作者并非散户乙"
+
+        if l2_periods:
+            ds, de = min(l2_periods), max(l2_periods)
+            period_basis = "原书二级书签标注年月区间（精确单篇日期见正文标题）"
+        else:
+            ym = re.search(r"(20\d{2})", ch_start["title"])
+            ds = de = ym.group(1) if ym else ""
+            period_basis = f"原书一级章节标注年度（含无日期书签）：{ch_start['title']}"
+
+        clean_blocks = [b for b in body_blocks if b.strip()]
+        body = "\n\n".join(clean_blocks) + "\n"
+
+        start_p = ch_start["page0"]
+        end_p = (marks[ch_end_i]["page0"] if ch_end_i < len(marks) else len(doc) - 1) + 1
+        meta = {
+            "title": title,
+            "source_files": [Path(pdf_path).name],
+            "doc_group": "广予版全集",
+            "date_start": ds or "",
+            "date_end": de or "",
+            "period_basis": period_basis,
+            "pages": max(1, end_p - start_p),
+            "companies": detect_companies(body),
+            "topics": detect_topics(body),
+            "char_count": body_char_count(body),
+            "conversion": "pymupdf-bookmarks",
+            "proofread": False,
+            "author_note": author_note,
+        }
+        chapters.append({
+            "meta": meta,
+            "body": body,
+            "group": "广予版全集",
+            "rank": seq,
+            "stem": stem,
+            "twin_note": None,
+            "rel_path": f"sources/广予版全集/{stem}.md",
+        })
+    return chapters
+
+
 def convert_all(input_dir):
     input_dir = Path(input_dir)
     files = []
@@ -370,6 +552,20 @@ def convert_all(input_dir):
     for p in sorted(input_dir.iterdir()):
         if p.is_file() and p.suffix.lower() in (".pdf", ".doc", ".docx") and not p.name.startswith("~$"):
             files.append(p)
+
+    # 带大量书签的全集 PDF 单独按书签章节拆分
+    import pymupdf
+    book_items = []
+    normal_files = []
+    for p in files:
+        if p.suffix.lower() == ".pdf":
+            with pymupdf.open(p) as d:
+                n_toc = len(d.get_toc())
+            if n_toc >= 50:
+                book_items.extend(extract_bookmarked_chapters(p))
+                continue
+        normal_files.append(p)
+    files = normal_files
 
     groups = collections.defaultdict(list)
     for p in files:
@@ -457,8 +653,9 @@ def convert_all(input_dir):
             "rel_path": f"sources/{cls['group']}/{cls['stem']}.md",
         })
 
-    items.sort(key=lambda it: (["东财留言", "雪球旧帖摘录", "专题与汇编"].index(it["group"]), it["rank"]))
-    return items
+    group_rank = {"广予版全集": 0, "东财留言": 1, "雪球旧帖摘录": 2, "专题与汇编": 3}
+    items.sort(key=lambda it: (group_rank.get(it["group"], 9), it["rank"]))
+    return book_items + items
 
 
 def load_sources_from_disk():
@@ -476,11 +673,15 @@ def load_sources_from_disk():
             p.write_text(new_text, encoding="utf-8")
         group = meta.get("doc_group", "专题与汇编")
         rank = 0
-        m = re.search(r"(\d+(?:\.\d+)?)", p.stem)
-        if m:
-            rank = float(m.group(1))
+        if group == "广予版全集":
+            m_seq = re.search(r"广予版全集-(\d+)-", p.stem)
+            rank = float(m_seq.group(1)) if m_seq else 0
+        else:
+            m = re.search(r"(\d+(?:\.\d+)?)", p.stem)
+            if m:
+                rank = float(m.group(1))
         items.append({"meta": meta, "body": body, "file": rel, "group": group, "rank": rank})
-    group_order = {"东财留言": 0, "雪球旧帖摘录": 1, "专题与汇编": 2}
+    group_order = {"广予版全集": 0, "东财留言": 1, "雪球旧帖摘录": 2, "专题与汇编": 3}
     items.sort(key=lambda e: (group_order.get(e["group"], 9), e["rank"], e["file"]))
     return items
 
@@ -495,10 +696,10 @@ def write_source_indexes(items):
         f"- 文档册数：**{len(items)}**",
         f"- 非空白字符总数：**{total_chars:,}**",
         "",
-        "> **与 `entries/` 的区别**：`sources/` 保留整册原文（如东财留言 01–19、雪球旧帖摘录 00–15、20万字汇编），文字来自 PDF 精确文字层（PyMuPDF 按坐标还原标点）或 Word 原文，准确度高，适合系统通读；不同册之间内容存在重叠（例如《20万字发言记录》包含了大量东财留言内容），`sources/` 与 `entries/` 之间也未做跨文档去重，统计字数或引用时请勿重复计算。部分册前部还带有原整理者的按语、转载说明（如“笔者”“炎荷居”整理注记），阅读时请注意与散户乙原文区分。",
+        "> **与 `entries/` 的区别**：`sources/` 保留整册原文，文字来自 PDF 精确文字层（PyMuPDF 按坐标还原标点或按书签切分）或 Word 原文，准确度高，适合系统通读。其中**广予版全集（2008.11–2026.01，读者亦称《从冲浪到潜水》）**自带 1,283 个单篇书签，按年份拆为 33 册，覆盖面最广，建议作为通读主干；其插图/交割单截图未导出为图片文件，已插入原 PDF 页码占位提示；末册为第三方附录《宁静的冬日M发言摘录》，非散户乙发言。不同册之间内容存在重叠（如《20万字发言记录》、东财留言均与广予全集部分重叠），`sources/` 与 `entries/` 之间也未做跨文档去重，统计字数或引用时请勿重复计算。部分册带有原整理者的按语、转载说明（如“笔者”“炎荷居”整理注记），阅读时请注意与散户乙原文区分。",
         "",
     ]
-    groups_order = ["东财留言", "雪球旧帖摘录", "专题与汇编"]
+    groups_order = ["广予版全集", "东财留言", "雪球旧帖摘录", "专题与汇编"]
     for g in groups_order:
         sub = [e for e in items if e["group"] == g]
         md.append(f"## {g}（{len(sub)} 册）")
@@ -542,8 +743,9 @@ def main():
         for it in items:
             out = ROOT / it["rel_path"]
             out.parent.mkdir(parents=True, exist_ok=True)
-            meta = {k: it["meta"].get(k) for k in FM_ORDER if k in it["meta"] and it["meta"][k] is not None}
-            out.write_text(dump_frontmatter(meta, FM_ORDER) + "\n\n" + it["body"], encoding="utf-8")
+            meta = {k: v for k, v in it["meta"].items() if v is not None}
+            order = FM_ORDER + [k for k in meta if k not in FM_ORDER]
+            out.write_text(dump_frontmatter(meta, order) + "\n\n" + it["body"], encoding="utf-8")
             if it["twin_note"]:
                 print(it["twin_note"])
         loaded = load_sources_from_disk()
