@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# 本地原始第三方 PDF/DOC 资料默认不入库（版权及体积原因，详见 RIGHTS.md / CONTRIBUTING.md）
+散户乙.docx
+散户乙_东财和雪球旧帖/
