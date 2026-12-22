@@ -10,12 +10,13 @@
 
 ## 阅读入口
 
+- [按原始整理册阅读（东财留言、雪球旧帖、20万字汇编等 PDF/DOC 转换稿）](SOURCES.md)
 - [按时间阅读](CATALOG.md)
 - [按投资思想阅读](TOPICS.md)
 - [按企业案例阅读](COMPANIES.md)
 - [按投资经历阅读](TOPICS.md#投资成长)（亦可参考 [阅读指南](guides/阅读指南.md) 中的投资经历检索说明）
 - [阅读指南：如何理解日期、归属与 OCR 状态](guides/阅读指南.md)
-- 供程序与 AI 读取：[CATALOG.json](CATALOG.json)
+- 供程序与 AI 读取：[CATALOG.json](CATALOG.json)（发言碎片库）、[SOURCES.json](SOURCES.json)（完整整理册库）
 
 ## 整理原则
 
@@ -27,7 +28,10 @@
 
 ## 当前规模与状态（V1.0 原始档案版）
 
-本版底稿来自 `sanhuyi.md`（共 739 个带截图文件名的片段，截图时间跨度为 2025-06-19 至 2026-11-20），经过去重、跨截图拼接与基础清理后形成 **434 篇独立 Markdown 条目**，合计约 **21.3 万非空白字符**，保存在 `entries/` 下，原文只存一份，通过不同索引从多个角度找到。
+本库目前包含两部分互补的资料：
+
+1. **`sources/` 完整原始文档转换稿（推荐优先通读）**：来自本地 44 份第三方整理 PDF / DOC / DOCX 原件（其中 2 组 docx 与 pdf 内容 100% 相同已合并），共整理为 **42 册 Markdown 文档，约 91.4 万非空白字符**，按原整理册一册一篇保存（含东财留言 01–19 及 16.5/19.5、雪球旧帖摘录 00–15、《20万字发言记录》、《2023发言》、近八年汇编、女儿教育专题等）。PDF 未使用 OCR，而是用 PyMuPDF 读取精确文字层并按字符坐标重排标点，避免了识别错字；Word 文档直接提取 XML/`textutil` 文本。注意：**各册之间以及与 `entries/` 之间存在大量内容重叠**；册内文首及穿插的“编前序”“笔者”等属于整理者按语，引用时请注意区分。
+2. **`entries/` 单篇发言片段库**：底稿来自 `sanhuyi.md`（共 739 个带截图文件名的片段，截图时间跨度为 2025-06-19 至 2026-11-20），经过去重、跨截图拼接与基础清理后形成 **434 篇独立 Markdown 条目**，合计约 **21.3 万非空白字符**，原文只存一份，通过不同索引从多个角度找到。主要补充 `sources/` 中较少覆盖的后期发言与对话。
 
 - **无损可追溯**：拼接过程保留每一个非水印片段的原始文字（经自动覆盖率校验为 100%），并在每篇 frontmatter 的 `source_files`、`recorded_at` 中记录对应原始截图文件名与截图时间。
 - **OCR 未逐字校对**：正文保留 OCR 原貌（含同音错字、标点误识如 `1，` 误作 `1.`、行内水印残留等），所有自动初生成条目均标记 `proofread: false`。独立成行的转载水印（“醉眼看人间”及其 OCR 变体、“广予茶座”、雪球免责声明、`发讨论…` 等）已剔除，未擅自改写正文措辞。
@@ -41,6 +45,8 @@
 | --- | --- |
 | `README.md` | 项目首页（本文件） |
 | `entries/` | 每篇文章或每组完整问答/发言片段（按年份子目录存放） |
+| `sources/` | 完整原始文档转换稿（东财留言、雪球旧帖摘录、20万字汇编等，按原整理册一册一篇） |
+| `SOURCES.md` / `SOURCES.json` | `sources/` 的人类可读索引与机器可读索引 |
 | `guides/` | 阅读指南与整理者撰写的专题导读（纯导读，不改写原文） |
 | `CATALOG.md` | 供人类浏览的时间索引 |
 | `TOPICS.md` | 思想主题索引（8 个一级主题 × 4 个二级主题，另有待分类区） |
@@ -49,6 +55,7 @@
 | `sanhuyi.md` | V1 初始底稿：带截图文件名标记与外层时间戳的原始拼接稿 |
 | `scripts/scan.py` | 只读扫描底稿，统计片段数、重复、重叠与时间分布 |
 | `scripts/build.py` | 初始化/重建条目（仅显式参数）、同步 `related` 并生成四份索引 |
+| `scripts/convert_sources.py` | 从 PDF/DOC/DOCX 原件提取 `sources/` 转换稿并生成 `SOURCES` 索引（默认不覆盖已有文档） |
 | `CONTRIBUTING.md` | 整理规范、字段定义与贡献指南 |
 | `RIGHTS.md` | 版权、转载、隐私与更正删除说明 |
 
@@ -81,7 +88,7 @@ proofread: false
 
 ## 使用脚本
 
-项目仅使用 Python 3 标准库，无第三方依赖。
+`scan.py` 与 `build.py` 仅使用 Python 3 标准库，无第三方依赖。`convert_sources.py` 转换 PDF 需安装 PyMuPDF（`pip install pymupdf`，可在虚拟环境中安装），转换 `.doc` 依赖 macOS 自带 `textutil`，`.docx` 使用标准库解析。
 
 ```bash
 # 只读扫描原始底稿的片段、重复、重叠与月份分布
@@ -92,13 +99,22 @@ python3 scripts/build.py
 
 # 危险：用 sanhuyi.md 重新生成并覆盖本次识别出的条目文件（会覆盖对应文件的手工校对，慎用）
 python3 scripts/build.py --rebuild-entries
+
+# 默认安全模式：按现有 sources/ 文档重建 SOURCES.md / SOURCES.json，不覆盖正文
+python3 scripts/convert_sources.py
+
+# 从本地 PDF/DOC/DOCX 重新提取并覆盖 sources/ 下对应文件（覆盖人工修改，慎用）
+python3 scripts/convert_sources.py --rebuild
 ```
+
+本地原始二进制 PDF / DOC / DOCX 文件体积较大且涉及第三方汇编整理权利，仍由 `.gitignore` 排除、不入库；转换后的 Markdown 文档已收录在 `sources/` 供阅读检索。
 
 `python3 scripts/build.py` 生成四份索引时：直接修改 `entries/` 内文件后运行即可刷新所有索引；人工合并或删除冗余文件后运行默认模式也不会把已删文件从底稿复活。
 
 ## 给 AI Agent 的研究建议
 
-- 优先从 `CATALOG.json` 读取索引，再按 `file` 字段定位具体 Markdown 原文，避免一次性载入全库。
+- 若需要高质量、未受 OCR 污染的早期原文（2013–2020 年东财留言与雪球旧帖），优先查 `SOURCES.json` 并通读对应 `sources/` 文档；注意按文档为单位引用，避免把多册重复收录的内容当作多条独立证据。
+- 若检索单篇后期发言或跨主题抽样，优先从 `CATALOG.json` 读取索引，再按 `file` 字段定位具体 Markdown 原文，避免一次性载入全库。
 - 若研究目标限定为散户乙本人观点，建议先筛 `attribution == "self"`；对 `mixed`、`uncertain` 与 `third-party` 条目，如需引用须单独说明归属或剔除。
 - 研究发言时间与思想演变时，务必结合 `date_source` 判断 `date` 的可靠程度（`screenshot` 仅为截图日期）。
 - `proofread == false` 的引文存在 OCR 错字风险，正式引用前应回看 `source_files` 对应原图核对。

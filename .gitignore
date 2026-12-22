@@ -2,6 +2,6 @@
 __pycache__/
 *.pyc
 
-# 本地原始第三方 PDF/DOC 资料默认不入库（版权及体积原因，详见 RIGHTS.md / CONTRIBUTING.md）
+# 本地原始二进制 PDF/DOC 资料不入库；提取后的 Markdown 文档已收录在 sources/（详见 SOURCES.md、RIGHTS.md）
 散户乙.docx
 散户乙_东财和雪球旧帖/

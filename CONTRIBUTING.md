@@ -107,9 +107,17 @@
 - **人工合并/删除条目后**：直接删除冗余文件再运行默认 `build.py` 即可，不会从底稿复活。
 - **关于 `--rebuild-entries`**：它会用 `sanhuyi.md` 重新生成全部自动条目并覆盖同名文件的手工修改，同时**不会**清理你手动改名的旧文件。除非明确要推倒重来，否则不要使用。
 - 若修改了 `TAXONOMY` 或 `COMPANY_REGISTRY` 词典并希望已有条目重新按关键词打标，需要人工同步或谨慎使用 `--rebuild-entries`（注意备份未提交的手工修改）。
-- 脚本无第三方依赖，兼容 Python 3 标准库环境。提交前建议检查 `git status`，确认没有把 `.DS_Store`、`__pycache__` 或本地原始 PDF/DOC 文档误加入版本库。
+- `scan.py` 与 `build.py` 无第三方依赖；`convert_sources.py` 处理 PDF 时需要 PyMuPDF（`pip install pymupdf`），`.doc` 转换需 macOS 自带 `textutil`。提交前建议检查 `git status`，确认没有把 `.DS_Store`、`__pycache__` 或本地原始 PDF/DOC 文档误加入版本库（二进制原件已被 `.gitignore` 排除，只提交提取出的 Markdown）。
 
-## 五、提交与版权自查
+## 五、`sources/` 完整整理册转换稿的维护约定
+
+- `sources/` 按原始整理册一册一篇保存（目录按东财留言、雪球旧帖摘录、专题与汇编分组），不与 `entries/` 混编，也不做跨册自动去重。
+- PDF 文本使用 PyMuPDF 提取精确文字层并按 `(y, x)` 坐标重排标点与片段，再按行距（约 1.55 倍行距阈值）还原段落，独立日期行转为 `### YYYY-MM-DD` 小标题。这类文件文字准确度高，但仍有极少量原 PDF 排版断词或原整理者错别字，修改前请对照 `source_files` 中的原 PDF。
+- 各册开头或正文中可能包含原整理者（如“炎荷居”、各汇编作者）的序、按语和说明。**不要将整理者按语当成散户乙本人发言**；可在正文中保持原样，引用时自行区分。
+- 手工修改 `sources/` 下某个 Markdown 的正文或 frontmatter 后，运行 `python3 scripts/convert_sources.py`（默认模式）只会同步 `char_count` 并重建 `SOURCES.md` 与 `SOURCES.json`，不会覆盖你的修改。只有显式加 `--rebuild` 才会从原件重新提取覆盖。
+- 如需把 `sources/` 中尚未出现在 `entries/` 里的完整单篇发言拆入 `entries/`，请按普通条目规范新建文件、补齐 `id`/`date_source` 等字段并在 `CONTRIBUTING` 提到的自定义字段（如 `origin_source`）注明出自哪一册转换稿，同时确保 `attribution` 准确。
+
+## 六、提交与版权自查
 
 - Pull Request 说明中请写明：本次校对/合并了哪些 `id`、依据是什么（截图核对、雪球原帖链接、时间考证等）。
 - 请勿提交付费墙内的第三方内容、泄露个人隐私的聊天信息，或与散户乙研究无关的广告帖。原始第三方 PDF/DOC 文件（如本地 `散户乙.docx`、`散户乙_东财和雪球旧帖/`）默认已被 `.gitignore` 排除，未经确认授权不要强制加入 Git。
