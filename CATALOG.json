@@ -9946,7 +9946,8 @@
       "recorded_at": "2026-06-25 13:29:26",
       "recorded_until": "2026-11-20 11:45:34",
       "related": [
-        "SHY-0432"
+        "SHY-0432",
+        "SHY-0435"
       ],
       "source_block_count": 3,
       "source_files": [
@@ -9984,6 +9985,42 @@
       "title": "啊，是不是？至于这个本金？从80万也好，变成50…",
       "topics": [
         "投资本质/股权思维"
+      ],
+      "year": 2026
+    },
+    {
+      "attribution": "self",
+      "author": "散户乙",
+      "category": "note",
+      "char_count": 832,
+      "companies": [
+        "泸州老窖"
+      ],
+      "date": "2026-06-25",
+      "date_source": "screenshot",
+      "file": "entries/2026/2026-06-25-13.md",
+      "id": "SHY-0435",
+      "proofread": false,
+      "recorded_at": "2026-06-25 13:29:26",
+      "recorded_until": "2026-12-26 14:42:47",
+      "related": [
+        "SHY-0380",
+        "SHY-0432"
+      ],
+      "source_block_count": 4,
+      "source_files": [
+        "2F1F05AF-F085-4D47-A143-83E34A0EEBD1_1_105_c.jpeg",
+        "4DC878BF-B038-4926-8D58-35682BB00239_1_105_c.jpeg",
+        "02E99020-5689-466F-A369-10DEA90E129B_1_105_c.jpeg",
+        "IMG_3650.JPG"
+      ],
+      "title": "程。我们只能等待好企业出现机会",
+      "topics": [
+        "投资本质/赚差价",
+        "企业分析/定量与定性",
+        "企业分析/自由现金流",
+        "投资成长/投资经历",
+        "投资成长/错误与反思"
       ],
       "year": 2026
     },
@@ -11329,7 +11366,8 @@
       "proofread": false,
       "recorded_at": "2026-11-20 11:45:33",
       "related": [
-        "SHY-0380"
+        "SHY-0380",
+        "SHY-0435"
       ],
       "source_block_count": 1,
       "source_files": [
@@ -11385,9 +11423,167 @@
         "市场认知/牛熊周期"
       ],
       "year": 2026
+    },
+    {
+      "attribution": "self",
+      "author": "散户乙",
+      "category": "note",
+      "char_count": 412,
+      "companies": [
+        "泸州老窖",
+        "贵州茅台",
+        "中国神华",
+        "五粮液"
+      ],
+      "date": "2026-12-26",
+      "date_source": "screenshot",
+      "file": "entries/2026/2026-12-26-01.md",
+      "id": "SHY-0436",
+      "proofread": false,
+      "recorded_at": "2026-12-26 14:42:51",
+      "related": [
+        "SHY-0437"
+      ],
+      "source_block_count": 1,
+      "source_files": [
+        "IMG_3651.JPG"
+      ],
+      "title": "产理财等，结果中融前两年也爆雷了——说到底，信托…",
+      "topics": [
+        "投资本质/股权思维",
+        "企业分析/自由现金流",
+        "投资成长/投资经历",
+        "投资成长/认知转变"
+      ],
+      "year": 2026
+    },
+    {
+      "attribution": "self",
+      "author": "散户乙",
+      "category": "note",
+      "char_count": 783,
+      "companies": [
+        "泸州老窖",
+        "贵州茅台",
+        "中国神华",
+        "五粮液"
+      ],
+      "date": "2026-12-26",
+      "date_source": "screenshot",
+      "file": "entries/2026/2026-12-26-02.md",
+      "id": "SHY-0437",
+      "proofread": false,
+      "recorded_at": "2026-12-26 14:42:54",
+      "recorded_until": "2026-12-26 14:43:26",
+      "related": [
+        "SHY-0436"
+      ],
+      "source_block_count": 4,
+      "source_files": [
+        "IMG_3652.JPG",
+        "IMG_3656.PNG",
+        "IMG_3657.PNG",
+        "IMG_3658.PNG"
+      ],
+      "title": "场教训够了。折腾了快二十年，账户，…",
+      "topics": [
+        "投资本质/股权思维",
+        "投资本质/赚差价",
+        "企业分析/自由现金流",
+        "市场认知/牛熊周期",
+        "投资成长/投资经历",
+        "投资成长/认知转变",
+        "投资成长/错误与反思",
+        "人生哲学/财富观"
+      ],
+      "year": 2026
+    },
+    {
+      "attribution": "self",
+      "author": "散户乙",
+      "category": "note",
+      "char_count": 230,
+      "companies": [
+        "泸州老窖"
+      ],
+      "date": "2026-12-26",
+      "date_source": "screenshot",
+      "file": "entries/2026/2026-12-26-03.md",
+      "id": "SHY-0438",
+      "proofread": false,
+      "recorded_at": "2026-12-26 14:43:03",
+      "source_block_count": 1,
+      "source_files": [
+        "IMG_3653.PNG"
+      ],
+      "title": "金不是目的，只是获得优质股权的工具",
+      "topics": [
+        "投资本质/股权思维",
+        "企业分析/自由现金流",
+        "投资估值/投资回报率",
+        "投资成长/投资经历",
+        "人生哲学/财富观"
+      ],
+      "year": 2026
+    },
+    {
+      "attribution": "self",
+      "author": "散户乙",
+      "category": "note",
+      "char_count": 394,
+      "companies": [
+        "泸州老窖"
+      ],
+      "date": "2026-12-26",
+      "date_source": "screenshot",
+      "file": "entries/2026/2026-12-26-04.md",
+      "id": "SHY-0439",
+      "proofread": false,
+      "recorded_at": "2026-12-26 14:43:09",
+      "recorded_until": "2026-12-26 14:43:13",
+      "source_block_count": 2,
+      "source_files": [
+        "IMG_3654.PNG",
+        "IMG_3655.PNG"
+      ],
+      "title": "后来买了银行理财和中融信托的",
+      "topics": [
+        "投资本质/赚差价",
+        "投资成长/投资经历",
+        "投资成长/错误与反思"
+      ],
+      "year": 2026
+    },
+    {
+      "attribution": "self",
+      "author": "散户乙",
+      "category": "note",
+      "char_count": 376,
+      "companies": [],
+      "date": "2026-12-26",
+      "date_source": "screenshot",
+      "file": "entries/2026/2026-12-26-05.md",
+      "id": "SHY-0440",
+      "proofread": false,
+      "recorded_at": "2026-12-26 14:43:31",
+      "recorded_until": "2026-12-26 14:43:35",
+      "source_block_count": 2,
+      "source_files": [
+        "IMG_3659.PNG",
+        "IMG_3660.PNG"
+      ],
+      "title": "的投资回报率",
+      "topics": [
+        "投资本质/股权思维",
+        "投资本质/赚差价",
+        "企业分析/自由现金流",
+        "投资估值/投资回报率",
+        "市场认知/牛熊周期"
+      ],
+      "year": 2026
     }
   ],
-  "entry_count": 434,
+  "entry_count": 440,
   "project": "sanhuyi-archive",
   "schema_version": 1,
   "taxonomy": {
@@ -11643,5 +11839,5 @@
       ]
     }
   },
-  "total_char_count": 213177
+  "total_char_count": 216204
 }

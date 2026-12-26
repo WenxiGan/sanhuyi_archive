@@ -105,7 +105,8 @@
 
 - **人工新增条目**：在 `entries/YYYY/` 下新建 `.md` 文件，补齐 frontmatter 必填字段后运行默认 `build.py` 即可被所有索引收录。
 - **人工合并/删除条目后**：直接删除冗余文件再运行默认 `build.py` 即可，不会从底稿复活。
-- **关于 `--rebuild-entries`**：它会用 `sanhuyi.md` 重新生成全部自动条目并覆盖同名文件的手工修改，同时**不会**清理你手动改名的旧文件。除非明确要推倒重来，否则不要使用。
+- **上游 Screenshot2Books 底稿更新**：运行 `python3 scripts/sync.py`（或 `--watch` 持续监听）。它只增量新增条目、不重排或覆盖已有文件，并做块级无损覆盖校验；配置见根目录 `sync.config.json` 与 README「与 Screenshot2Books 底稿联动」一节。同步产生的追加条目 `id` 按当前最大编号递增，不随日期重排。
+- **关于 `--rebuild-entries`**：它会用 `sanhuyi.md` 重新生成全部自动条目并覆盖同名文件的手工修改，同时**不会**清理你手动改名的旧文件。日常接收上游更新请勿使用它，只有明确要推倒重来时才使用。
 - 若修改了 `TAXONOMY` 或 `COMPANY_REGISTRY` 词典并希望已有条目重新按关键词打标，需要人工同步或谨慎使用 `--rebuild-entries`（注意备份未提交的手工修改）。
 - `scan.py` 与 `build.py` 无第三方依赖；`convert_sources.py` 处理 PDF 时需要 PyMuPDF（`pip install pymupdf`），`.doc` 转换需 macOS 自带 `textutil`。提交前建议检查 `git status`，确认没有把 `.DS_Store`、`__pycache__` 或本地原始 PDF/DOC 文档误加入版本库（二进制原件已被 `.gitignore` 排除，只提交提取出的 Markdown）。
 

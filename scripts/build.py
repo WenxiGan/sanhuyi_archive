@@ -558,6 +558,10 @@ def compute_related(entries):
 
 def ingest(raw_path):
     raw = Path(raw_path).read_text(encoding="utf-8")
+    return ingest_text(raw)
+
+
+def ingest_text(raw):
     blocks = parse_blocks(raw)
     merged = merge_blocks(blocks)
     uncovered = verify_no_loss(blocks, merged)
@@ -601,6 +605,7 @@ def ingest(raw_path):
             "meta": meta,
             "body": body,
             "min_idx": min(c["members"]),
+            "members": sorted(c["members"]),
         })
 
     items.sort(key=lambda it: (it["meta"]["date"], it["meta"]["recorded_at"], it["min_idx"]))

@@ -35,13 +35,13 @@
    - **`sources/东财留言/`（21 册）与 `sources/雪球旧帖摘录/`（16 册）**：覆盖 2009–2020 年东财留言 01–19（含 16.5、19.5）及 2014–2022 年雪球旧帖摘录 00–15。
    - **`sources/专题与汇编/`（5 册）**：《20万字发言记录》《2023发言》、近八年 6 万字汇编+补充、女儿教育专题及根目录 `散户乙.docx` 摘编。
    以上 PDF 均用 PyMuPDF 读取精确文字层提取（非 OCR）；Word 用 XML 或 `textutil` 提取。注意：**各册之间以及与 `entries/` 之间存在大量内容重叠**；册内“编前序”“笔者”等属于整理者按语，引用时请注意区分。
-2. **`entries/` 单篇发言片段库**：底稿来自 `sanhuyi.md`（共 739 个带截图文件名的片段，截图时间跨度为 2025-06-19 至 2026-11-20），经过去重、跨截图拼接与基础清理后形成 **434 篇独立 Markdown 条目**，合计约 **21.3 万非空白字符**，原文只存一份，通过不同索引从多个角度找到。主要补充 `sources/` 中较少覆盖的后期发言与对话。
+2. **`entries/` 单篇发言片段库**：底稿来自 `sanhuyi.md`（与本地 Screenshot2Books 输出联动同步，当前共 750 个带截图文件名的片段，截图时间跨度为 2025-06-19 至 2026-12-26），经过去重、跨截图拼接与基础清理后形成 **440 篇独立 Markdown 条目**，合计约 **21.6 万非空白字符**，原文只存一份，通过不同索引从多个角度找到。主要补充 `sources/` 中较少覆盖的后期发言与对话。
 
 - **无损可追溯**：拼接过程保留每一个非水印片段的原始文字（经自动覆盖率校验为 100%），并在每篇 frontmatter 的 `source_files`、`recorded_at` 中记录对应原始截图文件名与截图时间。
 - **OCR 未逐字校对**：正文保留 OCR 原貌（含同音错字、标点误识如 `1，` 误作 `1.`、行内水印残留等），所有自动初生成条目均标记 `proofread: false`。独立成行的转载水印（“醉眼看人间”及其 OCR 变体、“广予茶座”、雪球免责声明、`发讨论…` 等）已剔除，未擅自改写正文措辞。
-- **时间区分**：`date` 与 `recorded_at`（截图记录时间）分开记录。当前 434 篇中，47 篇的 `date` 取自雪球帖子时间戳（`date_source: post`），10 篇取自标题/文首日期（`title`），其余 377 篇的 `date` 仅为截图日期兜底（`screenshot`），**不能直接视为 2025/2026 年的发言日期**。
-- **归属分离**：`self`（散户乙本人，规则初判）331 篇；`third-party`（段永平/大道无形我有型、披着虎皮的猪、觉寤、莫尼什访谈等明确他人内容）32 篇；`mixed`（群聊、问答或含他人发言）31 篇；`uncertain`（“醉眼看人间”账号发布、常老师/学生问答及其他署名待核内容）40 篇。归属均为规则初判，建议引用前核对正文。
-- **近重复链接**：同一帖子被多次截图重截、或片段与长文重叠时，不强行自动删字合并，而是在 frontmatter 中用 `related` 字段双向链接（共 106 篇带有关联），便于对照原文人工合并校对。
+- **时间区分**：`date` 与 `recorded_at`（截图记录时间）分开记录。当前 440 篇中，47 篇的 `date` 取自雪球帖子时间戳（`date_source: post`），10 篇取自标题/文首日期（`title`），其余 383 篇的 `date` 仅为截图日期兜底（`screenshot`），**不能直接视为 2025/2026 年的发言日期**。
+- **归属分离**：`self`（散户乙本人，规则初判）337 篇；`third-party`（段永平/大道无形我有型、披着虎皮的猪、觉寤、莫尼什访谈等明确他人内容）32 篇；`mixed`（群聊、问答或含他人发言）31 篇；`uncertain`（“醉眼看人间”账号发布、常老师/学生问答及其他署名待核内容）40 篇。归属均为规则初判，建议引用前核对正文。
+- **近重复链接**：同一帖子被多次截图重截、或片段与长文重叠时，不强行自动删字合并，而是在 frontmatter 中用 `related` 字段双向链接（共 109 篇带有关联），便于对照原文人工合并校对。
 
 ## 目录结构
 
@@ -56,7 +56,9 @@
 | `TOPICS.md` | 思想主题索引（8 个一级主题 × 4 个二级主题，另有待分类区） |
 | `COMPANIES.md` | 企业索引（含股票代码） |
 | `CATALOG.json` | 供程序与 AI 读取的结构化索引（含完整元数据、分类体系与来源文件列表） |
-| `sanhuyi.md` | V1 初始底稿：带截图文件名标记与外层时间戳的原始拼接稿 |
+| `sanhuyi.md` | 与 Screenshot2Books 同步的原始拼接底稿快照（带截图文件名标记与外层时间戳） |
+| `sync.config.json` | 上游底稿路径、GitHub raw 地址与监听参数配置 |
+| `scripts/sync.py` | 从上游增量同步 `sanhuyi.md` 与新增条目（不覆盖已有条目，支持 `--watch` 自动监听） |
 | `scripts/scan.py` | 只读扫描底稿，统计片段数、重复、重叠与时间分布 |
 | `scripts/build.py` | 初始化/重建条目（仅显式参数）、同步 `related` 并生成四份索引 |
 | `scripts/convert_sources.py` | 从 PDF/DOC/DOCX 原件提取 `sources/` 转换稿并生成 `SOURCES` 索引（默认不覆盖已有文档） |
@@ -92,9 +94,18 @@ proofread: false
 
 ## 使用脚本
 
-`scan.py` 与 `build.py` 仅使用 Python 3 标准库，无第三方依赖。`convert_sources.py` 转换 PDF 需安装 PyMuPDF（`pip install pymupdf`，可在虚拟环境中安装），转换 `.doc` 依赖 macOS 自带 `textutil`，`.docx` 使用标准库解析。
+`scan.py`、`build.py` 与 `sync.py` 仅使用 Python 3 标准库，无第三方依赖。`convert_sources.py` 转换 PDF 需安装 PyMuPDF（`pip install pymupdf`，可在虚拟环境中安装），转换 `.doc` 依赖 macOS 自带 `textutil`，`.docx` 使用标准库解析。
 
 ```bash
+# 从上游 Screenshot2Books 增量同步一次（无需手动复制 sanhuyi.md）
+python3 scripts/sync.py
+
+# 持续监听上游 sanhuyi.md，文件稳定后自动同步（Ctrl+C 停止）
+python3 scripts/sync.py --watch
+
+# 预览上游更新将新增哪些条目（不写盘）
+python3 scripts/sync.py --dry-run
+
 # 只读扫描原始底稿的片段、重复、重叠与月份分布
 python3 scripts/scan.py
 
@@ -110,6 +121,21 @@ python3 scripts/convert_sources.py
 # 从本地 PDF/DOC/DOCX 重新提取并覆盖 sources/ 下对应文件（覆盖人工修改，慎用）
 python3 scripts/convert_sources.py --rebuild
 ```
+
+### 与 Screenshot2Books 底稿联动（`sync.py`）
+
+上游 OCR 项目 [Screenshot2Books](../VibeCoding/Screenshot2Books) 用 `scripts/run_experiment_4_custom.py` 把新截图按拍摄时间（`st_birthtime`）插入 `data/output_books/sanhuyi/sanhuyi.md`。`scripts/sync.py` 与该文件绑定，省去手动复制：
+
+- **本机模式（默认，立即可用）**：直接读取 `sync.config.json` 中的 `local_path`（也可用 `--source 路径` 或环境变量 `SANHUYI_SOURCE` 覆盖），更新仓库内的 `sanhuyi.md` 快照并增量补充 `entries/`。
+- **监听模式**：`python3 scripts/sync.py --watch` 每 15 秒检查一次上游文件大小与修改时间，文件连续 8 秒不再变动（避开上游逐张处理时的频繁保存）才触发同步。上游跑完一批新截图，本库自动多出对应新条目和最新索引；git commit / push 仍由人工控制。
+- **跨机器 GitHub 模式**：`python3 scripts/sync.py --remote` 从 `sync.config.json` 的 `remote_url`（Screenshot2Books 仓库 `main` 分支的 raw 地址）拉取。前提是上游仓库已把 `data/output_books/sanhuyi/sanhuyi.md` 提交并推送（该路径未被上游 `.gitignore` 忽略，但需手动 `git add`）。
+
+同步的安全性规则：
+
+1. **已有 `entries/` 文件绝不重写正文或重排文件名/编号**。候选链按正文 10 字片段重合度与归一化包含关系匹配已有条目，匹配上即跳过（只可能因新条目重叠而更新旧条目的 `related` 链接）。
+2. **新内容追加新 `id`（当前最大编号 +1）和新文件名**，不与磁盘已有路径冲突。因此 `id` 是永久标识符，后期追加的条目编号不一定严格按 `date` 递增。
+3. **块级无损兜底校验**：要求上游每个非空片段的文字在「现有条目正文 + 本次新增条目正文」中 100% 覆盖（≥98% 的 12 字片段命中）。若新截图被拼进与旧条目重叠的候选链而未单独成篇，会自动补建一篇包含该片段的条目，绝不漏字。
+4. 同步结果幂等：上游文件哈希与本地 `sanhuyi.md` 一致时不做任何写入。日常更新**不要使用** `build.py --rebuild-entries`。
 
 本地原始二进制 PDF / DOC / DOCX 文件体积较大且涉及第三方汇编整理权利，仍由 `.gitignore` 排除、不入库；转换后的 Markdown 文档已收录在 `sources/` 供阅读检索。
 
